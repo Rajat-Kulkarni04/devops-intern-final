@@ -1,0 +1,33 @@
+GRAFANA LOKI SETUP INSTRUCTIONS
+================================
+Author: Rajat Kulkarni
+Date: October 21, 2025
+
+STEP 1: START LOKI
+------------------
+docker run -d \
+  --name=loki \
+  -p 3100:3100 \
+  grafana/loki:latest \
+  -config.file=/etc/loki/local-config.yaml
+
+Verify: curl http://localhost:3100/ready
+
+STEP 2: START PROMTAIL
+----------------------
+Create promtail-config.yaml and run:
+docker run -d \
+  --name=promtail \
+  -v $(pwd)/promtail-config.yaml:/etc/promtail/config.yaml \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  grafana/promtail:latest
+
+STEP 3: QUERY LOGS
+------------------
+Install LogCLI and query:
+logcli query '{container="hello-devops"}' --addr=http://localhost:3100
+
+VERIFICATION
+-----------
+curl http://localhost:3100/ready
+curl http://localhost:3100/metrics
